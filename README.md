@@ -6,6 +6,7 @@ Cloudflare Pages + Pages Functions + Upstash Redis · ฟรีทั้งห�
 ```
 protrack/
 ├── index.html              หน้าเว็บทั้งหมด
+├── calendar.html           มุมมองปฏิทิน
 ├── functions/api/
 │   ├── _lib.js             auth + ต่อ Upstash Redis
 │   ├── login.js            POST เข้าสู่ระบบ / DELETE ออกจากระบบ
