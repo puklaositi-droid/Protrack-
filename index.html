@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProTrack — Polar Bear</title>
+<meta name="description" content="ระบบติดตามงานและความคืบหน้า บริษัท Polar Bear Ing">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10202E; --ink-soft:#4A6072; --glacier:#EDF3F6; --frost:#CFE1EA;
+    --line:#DCE7EC; --card:#FFFFFF; --teal:#0E7C86; --teal-deep:#075C64;
+    --amber:#C98A16; --done:#2F8F5B; --red:#C0453C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--glacier);color:var(--ink);
+    font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:22px 16px 72px}
+  [hidden]{display:none!important}
+
+  /* ---------- login ---------- */
+  #gate{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;
+    justify-content:center;padding:20px;z-index:50}
+  .gate-box{background:var(--card);border-radius:16px;padding:28px 24px;width:100%;max-width:340px}
+  .gate-box p.eyebrow{margin-bottom:4px}
+  .gate-box h2{font-family:"Bai Jamjuree",sans-serif;font-size:22px;margin:0 0 18px}
+  .gate-box label{display:block;font-size:12.5px;color:var(--ink-soft);margin:10px 0 4px}
+  .gate-box input{width:100%;font:inherit;font-size:15px;padding:9px 12px;
+    border:1px solid var(--line);border-radius:9px;background:var(--glacier);color:var(--ink)}
+  .gate-box input:focus{outline:2px solid var(--teal);outline-offset:-1px}
+  .gate-box button{width:100%;margin-top:16px}
+  .gate-err{color:var(--red);font-size:13px;margin-top:10px;min-height:20px}
+
+  /* ---------- header ---------- */
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+  h1{font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:clamp(26px,6vw,38px);
+    line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+  .core{display:flex;gap:3px;align-items:flex-end;height:64px;padding:8px 10px;
+    background:var(--ink);border-radius:12px}
+  .core i{flex:1;display:block;background:var(--teal);border-radius:2px;min-height:2px;
+    transition:height .35s cubic-bezier(.2,.8,.2,1)}
+  .core i.full{background:#5FD3A6}
+  .core i.late{background:var(--red)}
+  .summary{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;
+    font-size:13px;color:var(--ink-soft)}
+  .summary b{font-family:"IBM Plex Mono",monospace;font-size:22px;color:var(--ink)}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;align-items:center}
+  button{font:inherit;font-size:13px;padding:7px 14px;border-radius:99px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  button.solid{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.solid:hover{background:var(--teal-deep);color:#fff}
+  button.mini{font-size:12px;padding:3px 10px;border-style:dashed}
+  button.danger:hover{border-color:var(--red);color:var(--red)}
+
+  .banner{background:#FAE6E4;border:1px solid #E9C2BE;color:var(--red);border-radius:10px;
+    padding:10px 14px;margin-top:12px;font-size:13.5px;display:flex;gap:10px;
+    align-items:center;flex-wrap:wrap}
+  .banner button{border-color:var(--red);color:var(--red);background:transparent}
+
+  /* ---------- task ---------- */
+  .task{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px;margin-top:12px}
+  .task.late{border-color:#E9C2BE}
+  .task__head{display:flex;gap:10px;align-items:flex-start}
+  .no{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--teal);
+    padding-top:4px;min-width:22px}
+  h2{font-family:"Bai Jamjuree",sans-serif;font-weight:600;font-size:17px;line-height:1.35;
+    margin:0;flex:1}
+  h2[contenteditable]:focus{outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+  .body{margin-left:32px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;align-items:center}
+  .chip{font-size:12px;font-weight:500;padding:2px 4px 2px 10px;border-radius:99px;
+    background:var(--frost);color:var(--teal-deep);display:inline-flex;align-items:center;gap:4px}
+  .chip small{font-weight:400;opacity:.75}
+  .chip button{border:none;background:none;padding:0 5px;font-size:14px;line-height:1;
+    color:var(--teal-deep);opacity:.5;border-radius:99px}
+  .chip button:hover{opacity:1;color:var(--red)}
+
+  .sub{margin:-6px 0 14px;font-size:13.5px;color:var(--ink-soft)}
+  .sub a{color:var(--teal);text-decoration:none;font-weight:500}
+  .sub a:hover{text-decoration:underline}
+
+  ul.notes{margin:10px 0 0;padding:0;list-style:none}
+  ul.notes li{position:relative;padding-left:14px;margin-bottom:3px;font-size:13.5px;
+    color:var(--ink-soft);display:flex;align-items:baseline;gap:6px}
+  ul.notes li>span{flex:1}
+  ul.notes li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;
+    border-radius:50%;background:var(--frost);flex:none}
+  ul.notes li.flag::before{background:var(--amber)}
+  ul.notes li.add::before{display:none}
+  ul.notes li.add{padding-left:0;margin-top:5px}
+  ul.notes a{color:var(--teal);word-break:break-all}
+  ul.notes li>button{border:none;background:none;padding:0 4px;font-size:14px;line-height:1;
+    color:var(--ink-soft);opacity:.35;border-radius:99px;flex:none}
+  ul.notes li>button:hover{opacity:1;color:var(--red)}
+
+  .log{margin-top:12px;border-left:2px solid var(--frost);padding-left:12px}
+  .log-item{margin-bottom:8px;position:relative}
+  .log-item::before{content:"";position:absolute;left:-17px;top:8px;width:8px;height:8px;
+    border-radius:50%;background:var(--teal);border:2px solid var(--card)}
+  .log-date{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:6px}
+  .log-text{font-size:13.5px;white-space:pre-wrap}
+  .log-empty{font-size:13px;color:var(--ink-soft);opacity:.8}
+
+  .form{background:var(--glacier);border-radius:10px;padding:10px;margin-top:10px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .form input[type=text],.form textarea,.form input[type=date]{
+    font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);color:var(--ink);flex:1;min-width:130px}
+  .form textarea{width:100%;flex-basis:100%;min-height:60px;resize:vertical}
+  .form input:focus,.form textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
+
+  .foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .due{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .due input[type=date]{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);color:var(--ink)}
+  .tag{font-size:12px;font-weight:500;padding:3px 10px;border-radius:99px;
+    background:var(--glacier);color:var(--ink-soft)}
+  .tag.soon{background:#FBF0D9;color:var(--amber)}
+  .tag.over{background:#FAE6E4;color:var(--red)}
+  .tag.done{background:#E3F4EA;color:var(--done)}
+  .gcal{text-decoration:none;font-size:12.5px;padding:6px 13px;border-radius:99px;
+    border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap}
+  .gcal:hover{border-color:var(--teal);color:var(--teal)}
+  .gcal[aria-disabled=true]{opacity:.4;pointer-events:none}
+
+  .meter{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pct{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:20px;width:88px;flex:none;
+    display:inline-flex;align-items:baseline;gap:4px}
+  .pct input{width:58px;border:none;background:transparent;color:inherit;font:inherit;
+    text-align:right;padding:0;-moz-appearance:textfield}
+  .pct input::-webkit-outer-spin-button,.pct input::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0}
+  .pct input:focus{outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+  .pct span{font-size:13px;color:var(--ink-soft)}
+  input[type=range]{flex:1;min-width:140px;-webkit-appearance:none;appearance:none;height:8px;
+    border-radius:99px;background:var(--frost);margin:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
+    border-radius:50%;background:var(--card);border:3px solid var(--teal);cursor:pointer;
+    box-shadow:0 1px 4px rgba(16,32,46,.25)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);
+    border:3px solid var(--teal);cursor:pointer}
+  input[type=range]:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;
+    font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+  .hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+  @media (max-width:560px){.body{margin-left:0}.pct{width:80px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ---------- หน้าเข้าสู่ระบบ ---------- -->
+<div id="gate" hidden>
+  <div class="gate-box">
+    <p class="eyebrow">Polar Bear · ProTrack</p>
+    <h2>เข้าสู่ระบบ</h2>
+    <label for="gu">ชื่อผู้ใช้</label>
+    <input id="gu" type="text" autocomplete="username" autocapitalize="none">
+    <label for="gp">รหัสผ่าน</label>
+    <input id="gp" type="password" autocomplete="current-password">
+    <button id="gbtn" class="solid" type="button">เข้าสู่ระบบ</button>
+    <div class="gate-err" id="gerr"></div>
+  </div>
+</div>
+
+<!-- ---------- แอป ---------- -->
+<div class="wrap" id="app" hidden>
+  <header>
+    <p class="eyebrow">Polar Bear</p>
+    <h1>ProTrack</h1>
+    <p class="sub">งานที่ดำเนินการและผู้รับผิดชอบ · <a href="./calendar.html">ดูแบบปฏิทิน →</a></p>
+    <div class="core" id="core" aria-hidden="true"></div>
+    <div class="summary">
+      <span>ความคืบหน้าเฉลี่ย · <span id="lateCount"></span></span>
+      <span><b id="avg">0</b>%</span>
+    </div>
+    <div id="conflict" class="banner" hidden>
+      <span>มีคนอื่นแก้ไขข้อมูลไปแล้ว การแก้ของคุณยังไม่ถูกบันทึก</span>
+      <button id="reload" type="button">โหลดข้อมูลล่าสุด</button>
+    </div>
+    <div class="toolbar">
+      <button id="addTask" class="solid" type="button">+ เพิ่มงานใหม่</button>
+      <button id="icsAll" type="button">ดาวน์โหลดปฏิทิน (.ics)</button>
+      <button id="exportJson" type="button">ส่งออกข้อมูล</button>
+      <button id="importJson" type="button">นำเข้าข้อมูล</button>
+      <input type="file" id="fileIn" accept=".json" hidden>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <div class="bar">
+    <span id="saveState">พร้อมใช้งาน</span>
+    <span>
+      <button id="reset" class="danger" type="button">คืนค่าเริ่มต้น</button>
+      <button id="logout" type="button" hidden>ออกจากระบบ</button>
+    </span>
+  </div>
+  <p class="hint" id="modeHint"></p>
+</div>
+
+<script>
+/* ================= ข้อมูลตั้งต้น ================= */
+const SEED = [
+  { id:"ecert", title:"ระบบ E-Certificate (E-Cer)", pct:60, deadline:"",
+    owners:[{n:"เกล้า",r:"สร้างระบบ"},{n:"วรา",r:"จัดซื้อจัดจ้าง"}],
+    notes:[["สร้างระบบรอไว้เรียบร้อยแล้ว",0],["ติดตามการดำเนินการจัดซื้อจัดจ้างของ วช.",1]], log:[] },
+  { id:"chula", title:"ผู้ช่วยอัจฉริยะ ที่จุฬาฯ", pct:45, deadline:"2026-11-01",
+    owners:[{n:"เกล้า",r:"ระบบ"},{n:"เบนซ์",r:"นัดเซ็นสัญญา"}],
+    notes:[["ประสานจุฬาฯ และส่งข้อเสนอเรียบร้อย",0],["นัดเซ็นสัญญา — ดำเนินการวันพรุ่งนี้",1],
+           ["กำหนดส่งมอบ 60 วันนับจากวันเซ็นสัญญา",1],["ระบบขึ้นแล้ว อยู่ระหว่างทดสอบ",0]], log:[] },
+  { id:"course", title:"จัดการหลักสูตรฝึกอบรม", pct:35, deadline:"",
+    owners:[{n:"เกล้า",r:"หลักสูตร"},{n:"เล้ง",r:"โบรชัวร์"}],
+    notes:[["คุยกับอาจารย์ Earth เรื่องแนวทาง DGA เรียบร้อย",0],
+           ["อาทิตย์นี้คุยอีกรอบพร้อมข้อมูลที่เตรียมไว้",1],
+           ["เตรียมหลักสูตรสอนครูทั้งโรงเรียนโสมาภา",1],["ส่งเบนซ์เรียน AI",1],
+           ["ทำโบรชัวร์เนื้อหาเข้าอบรม",1]], log:[] },
+  { id:"shop", title:"ร้านค้าออนไลน์ / กระจายสินค้าท้องถิ่นของพี่เอก", pct:10, deadline:"",
+    owners:[{n:"เกล้า",r:""},{n:"วรา",r:""}],
+    notes:[["วางแนวทางการกระจายสินค้าขึ้นชื่อประจำท้องถิ่น",1]], log:[] },
+  { id:"robot", title:"หุ่นยนต์ตุ๊กตาหมี — ศึกษาและสร้างชิ้นงาน", pct:15, deadline:"2026-10-20",
+    owners:[{n:"เกล้า",r:""}],
+    notes:[["ตกลงเบื้องต้นว่าต้องมีแบบ อุปกรณ์ และแผงวงจร",0],
+           ["ยังไม่ได้ราคา เพราะยังไม่ชัดว่าจะใช้อุปกรณ์อะไร",1],
+           ["เกล้าไปจีน 20–24 ตุลาคม",1]], log:[] },
+  { id:"noodle", title:"ร้านก๋วยเตี๋ยว กนอ.", pct:20, deadline:"",
+    owners:[{n:"วรา",r:""}], notes:[["อยู่ระหว่างดำเนินการ",1]], log:[] },
+  { id:"agent", title:"ระบบบริหารจัดการ AI Automation", pct:75, deadline:"",
+    owners:[{n:"เกล้า",r:""}],
+    notes:[["ขึ้นแพลตฟอร์มออนไลน์ระบบ Agent เรียบร้อย กำลังทดสอบ",0]], log:[] },
+  { id:"media", title:"ระบบ AI สร้างสื่อมัลติมีเดียประกอบการอบรม", pct:70, deadline:"",
+    owners:[{n:"เกล้า",r:""}],
+    notes:[["ขึ้นระบบแล้ว ใช้ทั้งประกอบการอบรมและใช้งานภายใน",0],
+           ["<a href='https://www.wewebplus.app/' target='_blank' rel='noopener'>wewebplus.app</a>",0]], log:[] },
+  { id:"callagent", title:"ระบบ AI Call Agent", pct:40, deadline:"",
+    owners:[{n:"เกล้า",r:""}],
+    notes:[["ประสานถามความคืบหน้ากับอาจารย์บีเรียบร้อย",0],
+           ["อยู่ในช่วงรวบรวมข้อมูลการสัมภาษณ์",1],["ขึ้นระบบรอข้อมูลที่เก็บแล้ว",0]], log:[] },
+  { id:"learn", title:"พัฒนาตนเอง / อบรมเพิ่มเติม", pct:30, deadline:"",
+    owners:[{n:"ทีมงาน",r:"เปิดรับ"}],
+    notes:[["เกล้า: เรียน NVIDIA Certificate — สถาปัตยกรรมระบบ AI",0],
+           ["ใครอยากเรียนอะไรเพิ่มเติม แจ้งได้",1]], log:[] }
+];
+
+const LKEY = "polarbear:protrack:v3";
+let data = [];
+let ui = {};
+let net = { mode:"local", rev:0, savedBy:null, savedAt:null, dirty:false, timer:null };
+
+/* ================= ชั้นเก็บข้อมูล ================= */
+const local = {
+  async get(){
+    if(window.storage && window.storage.get){
+      try{ const r = await window.storage.get(LKEY); return r ? r.value : null; }catch(e){ return null; }
+    }
+    try{ return localStorage.getItem(LKEY); }catch(e){ return null; }
+  },
+  async set(v){
+    if(window.storage && window.storage.set){ await window.storage.set(LKEY, v); return; }
+    localStorage.setItem(LKEY, v);
+  }
+};
+
+async function api(path, opts){
+  return fetch(path, Object.assign({ credentials:"same-origin",
+    headers:{ "Content-Type":"application/json" } }, opts));
+}
+
+/* ================= helpers ================= */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const todayStr = () => new Date().toLocaleDateString("sv-SE");
+const uid = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function stageOf(p){
+  if(p>=100) return ["เสร็จสิ้น","done"];
+  if(p>=76)  return ["ใกล้เสร็จ",""];
+  if(p>=51)  return ["คืบหน้ามาก",""];
+  if(p>=26)  return ["กำลังดำเนินการ",""];
+  if(p>=1)   return ["เริ่มต้น",""];
+  return ["ยังไม่เริ่ม",""];
+}
+function daysLeft(d){
+  if(!d) return null;
+  return Math.round((new Date(d+"T00:00:00") - new Date(todayStr()+"T00:00:00"))/86400000);
+}
+function dueTag(t){
+  const n = daysLeft(t.deadline);
+  if(n === null) return ["ยังไม่กำหนด",""];
+  if(t.pct >= 100) return ["ส่งแล้ว","done"];
+  if(n < 0) return ["เกินกำหนด " + Math.abs(n) + " วัน","over"];
+  if(n === 0) return ["ครบกำหนดวันนี้","over"];
+  if(n <= 7) return ["เหลือ " + n + " วัน","soon"];
+  return ["เหลือ " + n + " วัน",""];
+}
+function download(name, text, mime){
+  const b = new Blob([text], {type:(mime||"text/plain")+";charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ================= Google Calendar ================= */
+function gcalUrl(t){
+  const d = t.deadline.replace(/-/g,"");
+  const e = new Date(t.deadline+"T00:00:00"); e.setDate(e.getDate()+1);
+  const owners = t.owners.map(o => o.n + (o.r ? " ("+o.r+")" : "")).join(", ");
+  const last = t.log.length ? t.log[t.log.length-1].text : "";
+  const details = ["ผู้รับผิดชอบ: " + (owners || "-"), "ความคืบหน้า: " + t.pct + "%",
+    last ? "อัปเดตล่าสุด: " + last : "", "— Polar Bear ProTrack"].filter(Boolean).join("\n");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    + "&text=" + encodeURIComponent("[ProTrack] " + t.title)
+    + "&dates=" + d + "/" + e.toLocaleDateString("sv-SE").replace(/-/g,"")
+    + "&details=" + encodeURIComponent(details);
+}
+function icsAll(){
+  const rows = data.filter(t => t.deadline);
+  if(!rows.length){ alert("ยังไม่มีงานไหนที่ระบุ Deadline"); return; }
+  const stamp = new Date().toISOString().replace(/[-:.]/g,"").slice(0,15)+"Z";
+  const fold = s => s.replace(/\r?\n/g,"\\n");
+  const out = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Polar Bear//ProTrack//TH","CALSCALE:GREGORIAN"];
+  rows.forEach(t => {
+    const e = new Date(t.deadline+"T00:00:00"); e.setDate(e.getDate()+1);
+    const owners = t.owners.map(o => o.n + (o.r ? " ("+o.r+")" : "")).join(", ");
+    out.push("BEGIN:VEVENT","UID:"+t.id+"@protrack.polarbearing.net","DTSTAMP:"+stamp,
+      "DTSTART;VALUE=DATE:"+t.deadline.replace(/-/g,""),
+      "DTEND;VALUE=DATE:"+e.toLocaleDateString("sv-SE").replace(/-/g,""),
+      "SUMMARY:"+fold("[ProTrack] "+t.title),
+      "DESCRIPTION:"+fold("ผู้รับผิดชอบ: "+(owners||"-")+"\nความคืบหน้า: "+t.pct+"%"),
+      "BEGIN:VALARM","TRIGGER:-P3D","ACTION:DISPLAY","DESCRIPTION:ใกล้ครบกำหนด","END:VALARM",
+      "END:VEVENT");
+  });
+  out.push("END:VCALENDAR");
+  download("protrack-deadlines.ics", out.join("\r\n"), "text/calendar");
+}
+
+/* ================= render ================= */
+function render(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  data.forEach((t,i) => {
+    const [sLabel,sCls] = stageOf(t.pct);
+    const [dLabel,dCls] = dueTag(t);
+    const el = document.createElement("article");
+    el.className = "task" + (dCls === "over" ? " late" : "");
+    el.innerHTML = `
+      <div class="task__head">
+        <span class="no">${String(i+1).padStart(2,"0")}</span>
+        <h2 contenteditable="true" spellcheck="false">${esc(t.title)}</h2>
+        <button class="mini danger" data-act="del">ลบ</button>
+      </div>
+      <div class="body">
+        <div class="chips">
+          ${t.owners.map((o,j) => `<span class="chip">${esc(o.n)}${o.r ? ` <small>· ${esc(o.r)}</small>` : ""}<button data-act="rmOwner" data-j="${j}" aria-label="ลบ ${esc(o.n)}">×</button></span>`).join("")}
+          <button class="mini" data-act="addOwner">+ ผู้รับผิดชอบ</button>
+        </div>
+        ${ui.owner === t.id ? `
+        <div class="form">
+          <input type="text" data-f="oName" placeholder="ชื่อ เช่น เกล้า">
+          <input type="text" data-f="oRole" placeholder="หน้าที่ เช่น ดูแลระบบ">
+          <button class="solid" data-act="saveOwner">เพิ่ม</button>
+          <button data-act="cancel">ยกเลิก</button>
+        </div>` : ""}
+        <ul class="notes">
+          ${t.notes.map((n,j) => `<li class="${n[1] ? "flag" : ""}"><span>${n[0]}</span><button data-act="rmNote" data-j="${j}" aria-label="ลบรายการนี้">×</button></li>`).join("")}
+          <li class="add"><button class="mini" data-act="addNote">+ เพิ่มรายละเอียด</button></li>
+        </ul>
+        ${ui.note === t.id ? `
+        <div class="form">
+          <input type="text" data-f="nText" placeholder="รายละเอียดงาน เช่น ประสานงานกับ...">
+          <button class="solid" data-act="saveNote">เพิ่ม</button>
+          <button data-act="cancel">ยกเลิก</button>
+        </div>` : ""}
+        <div class="log">
+          ${t.log.length ? t.log.map((g,j) => `
+            <div class="log-item">
+              <div class="log-date">${esc(g.date)}${g.by ? " · " + esc(g.by) : ""}
+                <button class="mini danger" data-act="rmLog" data-j="${j}">ลบ</button></div>
+              <div class="log-text">${esc(g.text)}</div>
+            </div>`).join("") : `<div class="log-empty">ยังไม่มีบันทึกความก้าวหน้า</div>`}
+          <button class="mini" data-act="addLog">+ เขียนสถานะติดตาม</button>
+        </div>
+        ${ui.log === t.id ? `
+        <div class="form">
+          <textarea data-f="lText" placeholder="วันนี้คืบหน้าอย่างไร ติดอะไร ขั้นต่อไปคือ..."></textarea>
+          <input type="date" data-f="lDate" value="${todayStr()}">
+          <button class="solid" data-act="saveLog">บันทึก</button>
+          <button data-act="cancel">ยกเลิก</button>
+        </div>` : ""}
+        <div class="foot">
+          <span class="due">
+            <span class="tag">Deadline</span>
+            <input type="date" data-f="due" value="${t.deadline}">
+            <span class="tag ${dCls}">${dLabel}</span>
+          </span>
+          <a class="gcal" ${t.deadline ? `href="${gcalUrl(t)}" target="_blank" rel="noopener"` : 'aria-disabled="true" href="#"'}>เพิ่มลง Google Calendar</a>
+        </div>
+        <div class="meter">
+          <span class="pct"><input type="number" min="0" max="100" step="5" value="${t.pct}"
+            data-f="num" aria-label="ความคืบหน้า"><span>%</span></span>
+          <input type="range" min="0" max="100" step="5" value="${t.pct}" data-f="rng" aria-label="แถบปรับความคืบหน้า">
+          <span class="tag ${sCls}">${sLabel}</span>
+        </div>
+      </div>`;
+
+    el.addEventListener("click", e => {
+      const b = e.target.closest("[data-act]"); if(!b) return;
+      const act = b.dataset.act;
+      if(act === "addOwner"){ ui = {owner:t.id}; render(); focusLast("oName"); }
+      if(act === "addLog"){ ui = {log:t.id}; render(); focusLast("lText"); }
+      if(act === "addNote"){ ui = {note:t.id}; render(); focusLast("nText"); }
+      if(act === "cancel"){ ui = {}; render(); }
+      if(act === "rmOwner"){ t.owners.splice(+b.dataset.j,1); commit(); }
+      if(act === "rmLog"){ t.log.splice(+b.dataset.j,1); commit(); }
+      if(act === "rmNote"){ t.notes.splice(+b.dataset.j,1); commit(); }
+      if(act === "saveNote"){
+        const tx = el.querySelector('[data-f=nText]').value.trim(); if(!tx) return;
+        t.notes.push([esc(tx), 1]);
+        ui = {}; commit();
+      }
+      if(act === "del"){ if(confirm("ลบงาน “"+t.title+"” ?")){ data.splice(i,1); commit(); } }
+      if(act === "saveOwner"){
+        const n = el.querySelector('[data-f=oName]').value.trim(); if(!n) return;
+        t.owners.push({n, r: el.querySelector('[data-f=oRole]').value.trim()});
+        ui = {}; commit();
+      }
+      if(act === "saveLog"){
+        const tx = el.querySelector('[data-f=lText]').value.trim(); if(!tx) return;
+        t.log.push({date: el.querySelector('[data-f=lDate]').value || todayStr(),
+                    text: tx, by: net.user || ""});
+        t.log.sort((a,b2) => a.date < b2.date ? -1 : 1);
+        ui = {}; commit();
+      }
+    });
+
+    el.querySelector("h2").addEventListener("blur", e => {
+      const v = e.target.textContent.trim();
+      if(v && v !== t.title){ t.title = v; commit(); } else { e.target.textContent = t.title; }
+    });
+    el.querySelector('[data-f=due]').addEventListener("change", e => { t.deadline = e.target.value; commit(); });
+
+    const num = el.querySelector('[data-f=num]'), rng = el.querySelector('[data-f=rng]');
+    const set = v => {
+      t.pct = Math.max(0, Math.min(100, Math.round((+v||0)/5)*5));
+      num.value = t.pct; rng.value = t.pct;
+      const [l,c] = stageOf(t.pct);
+      const tg = el.querySelector(".meter .tag"); tg.textContent = l; tg.className = "tag " + c;
+      const [dl,dc] = dueTag(t);
+      const dt = el.querySelector(".due .tag:last-child"); dt.textContent = dl; dt.className = "tag " + dc;
+      paintCore(); save();
+    };
+    rng.addEventListener("input", e => set(e.target.value));
+    num.addEventListener("change", e => set(e.target.value));
+
+    list.appendChild(el);
+  });
+  paintCore();
+}
+function focusLast(f){
+  const els = document.querySelectorAll('[data-f='+f+']');
+  if(els.length) els[els.length-1].focus();
+}
+function paintCore(){
+  document.getElementById("core").innerHTML = data.map(t => {
+    const n = daysLeft(t.deadline);
+    const over = t.pct < 100 && n !== null && n < 0;
+    return `<i class="${t.pct>=100?"full":(over?"late":"")}" style="height:${Math.max(3,t.pct)}%"></i>`;
+  }).join("");
+  const avg = data.length ? data.reduce((s,t)=>s+t.pct,0)/data.length : 0;
+  document.getElementById("avg").textContent = Math.round(avg);
+  const late = data.filter(t => { const n = daysLeft(t.deadline); return t.pct<100 && n!==null && n<0; }).length;
+  document.getElementById("lateCount").textContent = late ? "เกินกำหนด "+late+" งาน" : "ไม่มีงานเกินกำหนด";
+}
+function commit(){ render(); save(); }
+
+/* ================= บันทึก ================= */
+const status = m => document.getElementById("saveState").textContent = m;
+
+function save(){
+  net.dirty = true;
+  status("กำลังบันทึก…");
+  clearTimeout(net.timer);
+  net.timer = setTimeout(flush, 700);
+}
+
+async function flush(){
+  if(net.mode === "local"){
+    try{ await local.set(JSON.stringify(data)); net.dirty = false;
+      status("บันทึกในเครื่องแล้ว " + new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+    }catch(e){ status("บันทึกไม่สำเร็จ — ใช้ปุ่มส่งออกข้อมูลเก็บไฟล์ไว้"); }
+    return;
+  }
+  try{
+    const r = await api("/api/data", { method:"PUT", body: JSON.stringify({ rev: net.rev, data }) });
+    if(r.status === 409){
+      net.dirty = true;
+      document.getElementById("conflict").hidden = false;
+      status("บันทึกไม่ได้ — ข้อมูลชนกัน");
+      return;
+    }
+    if(r.status === 401){ showGate(); return; }
+    if(!r.ok){ const j = await r.json().catch(()=>({})); status("บันทึกไม่สำเร็จ: " + (j.error || r.status)); return; }
+    const j = await r.json();
+    net.rev = j.rev; net.dirty = false;
+    document.getElementById("conflict").hidden = true;
+    status("บันทึกแล้ว " + new Date(j.savedAt).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}) + " · โดย " + j.savedBy);
+  }catch(e){ status("ออฟไลน์ — จะลองบันทึกใหม่เมื่อมีการแก้ไขครั้งถัดไป"); }
+}
+
+/* ================= ซิงก์ ================= */
+async function pull(force){
+  if(net.mode !== "api") return;
+  if(net.dirty && !force) return;
+  try{
+    const r = await api("/api/data");
+    if(r.status === 401){ showGate(); return; }
+    if(!r.ok) return;
+    const doc = await r.json();
+    if(doc.rev > net.rev || force){
+      net.rev = doc.rev; net.savedBy = doc.savedBy; net.savedAt = doc.savedAt;
+      if(Array.isArray(doc.data)) data = normalize(doc.data);
+      net.dirty = false;
+      document.getElementById("conflict").hidden = true;
+      render();
+      if(doc.savedAt) status("ซิงก์แล้ว · แก้ไขล่าสุดโดย " + (doc.savedBy||"-") +
+        " " + new Date(doc.savedAt).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
+    }
+  }catch(e){ /* เงียบไว้ เดี๋ยวรอบหน้าลองใหม่ */ }
+}
+const normalize = arr => arr.map(t => Object.assign({owners:[],notes:[],log:[],deadline:"",pct:0}, t));
+
+/* ================= login ================= */
+function showGate(){
+  document.getElementById("app").hidden = true;
+  document.getElementById("gate").hidden = false;
+  document.getElementById("gu").focus();
+}
+async function doLogin(){
+  const err = document.getElementById("gerr");
+  const btn = document.getElementById("gbtn");
+  err.textContent = ""; btn.disabled = true; btn.textContent = "กำลังตรวจสอบ…";
+  try{
+    const r = await api("/api/login", { method:"POST", body: JSON.stringify({
+      user: document.getElementById("gu").value, pass: document.getElementById("gp").value }) });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ err.textContent = j.error || "เข้าสู่ระบบไม่สำเร็จ"; return; }
+    net.user = j.user;
+    document.getElementById("gate").hidden = true;
+    document.getElementById("app").hidden = false;
+    document.getElementById("logout").hidden = false;
+    await pull(true);
+    if(!data.length){ data = clone(SEED); await flush(); render(); }
+  }catch(e){ err.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"; }
+  finally{ btn.disabled = false; btn.textContent = "เข้าสู่ระบบ"; }
+}
+document.getElementById("gbtn").addEventListener("click", doLogin);
+document.getElementById("gp").addEventListener("keydown", e => { if(e.key === "Enter") doLogin(); });
+document.getElementById("gu").addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("gp").focus(); });
+document.getElementById("logout").addEventListener("click", async () => {
+  await api("/api/login", { method:"DELETE" });
+  location.reload();
+});
+
+/* ================= toolbar ================= */
+document.getElementById("addTask").addEventListener("click", () => {
+  data.push({id:uid(), title:"งานใหม่ — แตะเพื่อแก้ชื่อ", pct:0, deadline:"", owners:[], notes:[], log:[]});
+  commit(); window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
+});
+document.getElementById("icsAll").addEventListener("click", icsAll);
+document.getElementById("exportJson").addEventListener("click", () =>
+  download("protrack-"+todayStr()+".json", JSON.stringify(data,null,2), "application/json"));
+document.getElementById("importJson").addEventListener("click", () => document.getElementById("fileIn").click());
+document.getElementById("fileIn").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const j = JSON.parse(rd.result);
+      if(!Array.isArray(j)) throw 0;
+      data = normalize(j); commit();
+    }catch(err){ alert("ไฟล์ไม่ถูกต้อง — ต้องเป็นไฟล์ที่ส่งออกจาก ProTrack"); }
+  };
+  rd.readAsText(f); e.target.value = "";
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if(!confirm("คืนค่าเริ่มต้นทั้งหมด? ข้อมูลที่แก้ไว้จะหายไปสำหรับทุกคน")) return;
+  data = clone(SEED); commit();
+});
+document.getElementById("reload").addEventListener("click", () => pull(true));
+
+/* ================= boot ================= */
+(async () => {
+  let r = null;
+  try{ r = await api("/api/data"); }catch(e){ r = null; }
+
+  if(r && r.status === 401){ net.mode = "api"; showGate(); return; }
+
+  if(r && r.ok){
+    net.mode = "api";
+    const doc = await r.json();
+    net.rev = doc.rev || 0;
+    data = Array.isArray(doc.data) && doc.data.length ? normalize(doc.data) : clone(SEED);
+    document.getElementById("app").hidden = false;
+    document.getElementById("logout").hidden = false;
+    document.getElementById("modeHint").textContent =
+      "ข้อมูลเก็บบนเซิร์ฟเวอร์ ทุกคนในทีมเห็นชุดเดียวกัน · หน้าจอซิงก์อัตโนมัติทุก 20 วินาที";
+    if(doc.savedAt) status("แก้ไขล่าสุดโดย " + (doc.savedBy||"-") + " " +
+      new Date(doc.savedAt).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
+    render();
+    setInterval(() => pull(false), 20000);
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) pull(false); });
+    return;
+  }
+
+  /* ไม่มี API → โหมดเครื่องเดียว (พรีวิวใน Claude หรือเปิดไฟล์ตรง ๆ) */
+  net.mode = "local";
+  const raw = await local.get();
+  try{ data = raw ? normalize(JSON.parse(raw)) : clone(SEED); }catch(e){ data = clone(SEED); }
+  if(!Array.isArray(data) || !data.length) data = clone(SEED);
+  document.getElementById("app").hidden = false;
+  document.getElementById("modeHint").textContent =
+    "โหมดทดลอง — ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ทีมยังไม่เห็นร่วมกัน (จะใช้ร่วมกันได้เมื่อ deploy ขึ้น Vercel พร้อม Upstash Redis)";
+  render();
+})();
+</script>
+</body>
+</html>

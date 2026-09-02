@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ปฏิทินโครงการ — ProTrack</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10202E; --ink-soft:#4A6072; --glacier:#EDF3F6; --frost:#CFE1EA;
+    --line:#DCE7EC; --card:#FFFFFF; --teal:#0E7C86; --teal-deep:#075C64;
+    --amber:#C98A16; --done:#2F8F5B; --red:#C0453C;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--glacier);color:var(--ink);
+    font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px;line-height:1.6;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 72px}
+  [hidden]{display:none!important}
+
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+  h1{font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:clamp(26px,6vw,38px);
+    line-height:1.15;margin:0;letter-spacing:-.01em}
+  .sub{margin:2px 0 18px;font-size:13.5px;color:var(--ink-soft)}
+  .sub a{color:var(--teal);text-decoration:none;font-weight:500}
+  .sub a:hover{text-decoration:underline}
+
+  button{font:inherit;font-size:13px;padding:7px 14px;border-radius:99px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  button.solid{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  /* ---------- แถบเดือน ---------- */
+  .monthbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .monthbar h2{font-family:"Bai Jamjuree",sans-serif;font-size:20px;margin:0;min-width:150px}
+  .spacer{flex:1}
+  .legend{display:flex;gap:12px;font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;
+    vertical-align:middle}
+  .i-due{background:var(--red)} .i-done{background:var(--done)} .i-log{background:var(--teal)}
+
+  /* ---------- ตารางปฏิทิน ---------- */
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-soft);text-align:center;padding:4px 0}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:88px;
+    padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+    cursor:default;color:inherit;font-size:inherit}
+  .day.pad{background:transparent;border-color:transparent}
+  .day.has{cursor:pointer}
+  .day.has:hover{border-color:var(--teal)}
+  .day.today{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+  .dnum{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-soft);
+    align-self:flex-start}
+  .day.today .dnum{color:var(--teal);font-weight:600}
+  .ev{font-size:11px;line-height:1.35;padding:2px 5px;border-radius:5px;
+    background:var(--glacier);color:var(--ink);display:block;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .ev.due{background:#FAE6E4;color:var(--red)}
+  .ev.due.ok{background:#E3F4EA;color:var(--done)}
+  .ev.log{background:var(--frost);color:var(--teal-deep)}
+  .more{font-size:11px;color:var(--ink-soft);padding-left:5px}
+
+  /* ---------- รายการเดือนนี้ (มือถือ) ---------- */
+  .agenda{display:none}
+  .ag-day{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:8px;width:100%;text-align:left;cursor:pointer}
+  .ag-day:hover{border-color:var(--teal)}
+  .ag-date{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-soft);
+    margin-bottom:4px}
+  .ag-day.today .ag-date{color:var(--teal);font-weight:600}
+
+  /* ---------- ป๊อปอัพ ---------- */
+  dialog{border:none;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 32px);
+    background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(16,32,46,.55)}
+  .dlg-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);
+    display:flex;align-items:flex-start;gap:12px}
+  .dlg-head h3{font-family:"Bai Jamjuree",sans-serif;font-size:19px;margin:0;flex:1}
+  .dlg-head .eyebrow{margin:0 0 2px}
+  .dlg-body{padding:6px 20px 20px;max-height:65vh;overflow:auto}
+  .item{padding:14px 0;border-bottom:1px dashed var(--line)}
+  .item:last-child{border-bottom:none}
+  .item h4{font-family:"Bai Jamjuree",sans-serif;font-size:15px;margin:0 0 6px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kind{font-size:11px;font-weight:500;padding:2px 9px;border-radius:99px;flex:none}
+  .kind.due{background:#FAE6E4;color:var(--red)}
+  .kind.due.ok{background:#E3F4EA;color:var(--done)}
+  .kind.log{background:var(--frost);color:var(--teal-deep)}
+  .owners{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+  .chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--frost);
+    color:var(--teal-deep)}
+  .note{font-size:13.5px;color:var(--ink-soft);white-space:pre-wrap;margin:6px 0 0}
+  .track{height:7px;border-radius:99px;background:var(--frost);margin-top:9px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--teal);border-radius:99px}
+  .track i.full{background:var(--done)}
+  .pctline{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);
+    margin-top:5px}
+  .pctline b{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink)}
+  .dlg-foot{padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end}
+
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;
+    padding:28px 20px;text-align:center;color:var(--ink-soft);font-size:14px;margin-top:14px}
+
+  @media (max-width:700px){
+    .grid{display:none}
+    .agenda{display:block}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Polar Bear</p>
+  <h1>ปฏิทินโครงการ</h1>
+  <p class="sub">ทุกงานที่ลงวันที่ไว้ · <a href="./index.html">← กลับไปหน้าติดตามงาน</a></p>
+
+  <div class="monthbar">
+    <button id="prev" type="button" aria-label="เดือนก่อนหน้า">←</button>
+    <h2 id="mlabel">—</h2>
+    <button id="next" type="button" aria-label="เดือนถัดไป">→</button>
+    <button id="today" type="button">วันนี้</button>
+    <span class="spacer"></span>
+    <span class="legend">
+      <span><i class="i-due"></i>ครบกำหนด</span>
+      <span><i class="i-done"></i>เสร็จแล้ว</span>
+      <span><i class="i-log"></i>บันทึกความก้าวหน้า</span>
+    </span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="agenda" id="agenda"></div>
+  <div class="empty" id="empty" hidden>เดือนนี้ยังไม่มีงานที่ลงวันที่ไว้</div>
+
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-head">
+    <div>
+      <p class="eyebrow" id="dlgDow"></p>
+      <h3 id="dlgTitle"></h3>
+    </div>
+  </div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-foot">
+    <button id="dlgClose" class="solid" type="button">ปิด</button>
+  </div>
+</dialog>
+
+<script>
+const TH_MONTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน",
+  "กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const TH_DOW = ["อา","จ","อ","พ","พฤ","ศ","ส"];
+const LKEY = "polarbear:protrack:v3";
+
+let data = [];
+let cursor = new Date();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso = d => d.toLocaleDateString("sv-SE");
+const todayStr = () => iso(new Date());
+const beYear = y => y + 543;
+
+/* ---------- โหลดข้อมูล: API ก่อน ถ้าไม่มีค่อยใช้ของในเครื่อง ---------- */
+async function load(){
+  try{
+    const r = await fetch("/api/data", { credentials:"same-origin" });
+    if(r.status === 401){ location.href = "./index.html"; return; }
+    if(r.ok){
+      const doc = await r.json();
+      if(Array.isArray(doc.data)) { data = doc.data; return; }
+    }
+  }catch(e){ /* ไม่มี API — ใช้ข้อมูลในเครื่อง */ }
+
+  let raw = null;
+  if(window.storage && window.storage.get){
+    try{ const g = await window.storage.get(LKEY); raw = g ? g.value : null; }catch(e){}
+  } else {
+    try{ raw = localStorage.getItem(LKEY); }catch(e){}
+  }
+  try{ data = raw ? JSON.parse(raw) : []; }catch(e){ data = []; }
+}
+
+/* ---------- รวมทุกอย่างที่มีวันที่ ให้เป็น map: วันที่ → รายการ ---------- */
+function buildIndex(){
+  const map = {};
+  const push = (date, item) => { (map[date] = map[date] || []).push(item); };
+  data.forEach(t => {
+    if(t.deadline) push(t.deadline, { kind:"due", task:t });
+    (t.log || []).forEach(g => { if(g.date) push(g.date, { kind:"log", task:t, log:g }); });
+  });
+  // ครบกำหนดขึ้นก่อนบันทึกความก้าวหน้าเสมอ
+  Object.values(map).forEach(a => a.sort((x,y) => (x.kind === "due" ? -1 : 1) - (y.kind === "due" ? -1 : 1)));
+  return map;
+}
+
+/* ---------- วาดปฏิทิน ---------- */
+function render(){
+  const map = buildIndex();
+  const y = cursor.getFullYear(), m = cursor.getMonth();
+  document.getElementById("mlabel").textContent = TH_MONTH[m] + " " + beYear(y);
+
+  const first = new Date(y, m, 1);
+  const days = new Date(y, m + 1, 0).getDate();
+  const lead = first.getDay();
+  const today = todayStr();
+
+  /* --- ตารางเดือน (จอกว้าง) --- */
+  const grid = document.getElementById("grid");
+  grid.innerHTML = TH_DOW.map(d => `<div class="dow">${d}</div>`).join("");
+  for(let i = 0; i < lead; i++) grid.insertAdjacentHTML("beforeend", `<div class="day pad"></div>`);
+
+  let monthCount = 0;
+  for(let d = 1; d <= days; d++){
+    const key = iso(new Date(y, m, d));
+    const items = map[key] || [];
+    monthCount += items.length;
+    const shown = items.slice(0, 2).map(it => it.kind === "due"
+      ? `<span class="ev due ${it.task.pct >= 100 ? "ok" : ""}">${esc(it.task.title)}</span>`
+      : `<span class="ev log">${esc(it.task.title)}</span>`).join("");
+    const more = items.length > 2 ? `<span class="more">+${items.length - 2} รายการ</span>` : "";
+    grid.insertAdjacentHTML("beforeend",
+      `<${items.length ? "button" : "div"} class="day${items.length ? " has" : ""}${key === today ? " today" : ""}"
+        ${items.length ? `data-date="${key}"` : ""}>
+        <span class="dnum">${d}</span>${shown}${more}
+      </${items.length ? "button" : "div"}>`);
+  }
+
+  /* --- รายการเรียงวัน (มือถือ) --- */
+  const ag = document.getElementById("agenda");
+  ag.innerHTML = "";
+  for(let d = 1; d <= days; d++){
+    const key = iso(new Date(y, m, d));
+    const items = map[key] || [];
+    if(!items.length) continue;
+    const dow = TH_DOW[new Date(y, m, d).getDay()];
+    ag.insertAdjacentHTML("beforeend",
+      `<button class="ag-day${key === today ? " today" : ""}" data-date="${key}">
+        <div class="ag-date">${dow} ${d} ${TH_MONTH[m]}</div>
+        ${items.map(it => it.kind === "due"
+          ? `<span class="ev due ${it.task.pct >= 100 ? "ok" : ""}">ครบกำหนด · ${esc(it.task.title)}</span>`
+          : `<span class="ev log">${esc(it.task.title)}</span>`).join("")}
+      </button>`);
+  }
+
+  document.getElementById("empty").hidden = monthCount > 0;
+}
+
+/* ---------- ป๊อปอัพรายวัน ---------- */
+function openDay(key){
+  const map = buildIndex();
+  const items = map[key] || [];
+  const d = new Date(key + "T00:00:00");
+
+  document.getElementById("dlgDow").textContent =
+    ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"][d.getDay()];
+  document.getElementById("dlgTitle").textContent =
+    d.getDate() + " " + TH_MONTH[d.getMonth()] + " " + beYear(d.getFullYear());
+
+  document.getElementById("dlgBody").innerHTML = items.map(it => {
+    const t = it.task;
+    const owners = (t.owners || []).map(o =>
+      `<span class="chip">${esc(o.n)}${o.r ? " · " + esc(o.r) : ""}</span>`).join("");
+    const kind = it.kind === "due"
+      ? `<span class="kind due ${t.pct >= 100 ? "ok" : ""}">${t.pct >= 100 ? "ส่งแล้ว" : "ครบกำหนด"}</span>`
+      : `<span class="kind log">บันทึกความก้าวหน้า</span>`;
+    const body = it.kind === "log"
+      ? `<p class="note">${esc(it.log.text)}${it.log.by ? "\n— " + esc(it.log.by) : ""}</p>`
+      : ((t.notes || []).length
+          ? `<p class="note">${t.notes.map(n => "• " + stripTags(n[0])).join("\n")}</p>` : "");
+    return `<div class="item">
+      <h4>${esc(t.title)} ${kind}</h4>
+      ${owners ? `<div class="owners">${owners}</div>` : ""}
+      ${body}
+      <div class="track"><i class="${t.pct >= 100 ? "full" : ""}" style="width:${t.pct}%"></i></div>
+      <div class="pctline"><span>ความคืบหน้า ณ วันที่บันทึก</span><b>${t.pct}%</b></div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("dlg").showModal();
+}
+function stripTags(s){ const el = document.createElement("div"); el.innerHTML = s; return el.textContent; }
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-date]");
+  if(b) openDay(b.dataset.date);
+});
+document.getElementById("prev").addEventListener("click", () => {
+  cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); render();
+});
+document.getElementById("next").addEventListener("click", () => {
+  cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); render();
+});
+document.getElementById("today").addEventListener("click", () => { cursor = new Date(); render(); });
+document.getElementById("dlgClose").addEventListener("click", () => document.getElementById("dlg").close());
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowLeft") document.getElementById("prev").click();
+  if(e.key === "ArrowRight") document.getElementById("next").click();
+});
+
+/* ---------- boot ---------- */
+(async () => { await load(); render(); })();
+</script>
+</body>
+</html>
