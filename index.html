@@ -90,6 +90,19 @@
   .sub a{color:var(--teal);text-decoration:none;font-weight:500}
   .sub a:hover{text-decoration:underline}
 
+  /* ---------- ค้นหา ---------- */
+  .search{position:relative;flex:1;min-width:200px;display:flex;align-items:center}
+  .search input{width:100%;font:inherit;font-size:14px;padding:8px 36px 8px 36px;
+    border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink)}
+  .search input:focus{outline:2px solid var(--teal);outline-offset:-1px}
+  .search svg{position:absolute;left:13px;width:15px;height:15px;color:var(--ink-soft);pointer-events:none}
+  .search button.clear{position:absolute;right:6px;border:none;background:none;padding:2px 8px;
+    font-size:16px;line-height:1;color:var(--ink-soft)}
+  .search button.clear:hover{color:var(--red)}
+  .noresult{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px 16px;
+    margin-top:12px;text-align:center;color:var(--ink-soft);font-size:14px}
+  mark{background:#FBF0D9;color:inherit;border-radius:2px;padding:0 1px}
+
   ul.notes{margin:10px 0 0;padding:0;list-style:none}
   ul.notes li{position:relative;padding-left:14px;margin-bottom:3px;font-size:13.5px;
     color:var(--ink-soft);display:flex;align-items:baseline;gap:6px}
@@ -99,7 +112,10 @@
   ul.notes li.flag::before{background:var(--amber)}
   ul.notes li.add::before{display:none}
   ul.notes li.add{padding-left:0;margin-top:5px}
-  ul.notes a{color:var(--teal);word-break:break-all}
+  ul.notes a,.log-text a{color:var(--teal);word-break:break-word;text-decoration:none;
+    border-bottom:1px solid var(--frost)}
+  ul.notes a:hover,.log-text a:hover{border-bottom-color:var(--teal)}
+  a.lnk::before{content:"↗";font-size:11px;margin-right:3px;opacity:.7}
   ul.notes li>button{border:none;background:none;padding:0 4px;font-size:14px;line-height:1;
     color:var(--ink-soft);opacity:.35;border-radius:99px;flex:none}
   ul.notes li>button:hover{opacity:1;color:var(--red)}
@@ -119,6 +135,38 @@
     font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);
     border-radius:8px;background:var(--card);color:var(--ink);flex:1;min-width:130px}
   .form textarea{width:100%;flex-basis:100%;min-height:60px;resize:vertical}
+  .form input[type=url]{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);color:var(--ink);flex:1;min-width:130px}
+  .form input[type=url]:focus{outline:2px solid var(--teal);outline-offset:-1px}
+  .form .tip{flex-basis:100%;font-size:12px;color:var(--ink-soft);margin:-2px 0 0}
+
+  /* ---------- เอกสารแนบ ---------- */
+  .files{margin-top:12px}
+  .files-head{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .file{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:9px;margin-bottom:5px;font-size:13.5px;background:var(--card)}
+  .file .ico{flex:none;width:30px;height:30px;border-radius:7px;background:var(--glacier);
+    display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:9.5px;
+    font-weight:600;color:var(--teal-deep);text-transform:uppercase;letter-spacing:.02em}
+  .file .fname{flex:1;min-width:0}
+  .file .fname a{color:var(--ink);text-decoration:none;font-weight:500;display:block;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file .fname a:hover{color:var(--teal)}
+  .file .fmeta{font-size:11.5px;color:var(--ink-soft)}
+  .file .acts{display:flex;gap:4px;flex:none}
+  .file .acts a,.file .acts button{border:none;background:none;padding:3px 7px;font-size:12px;
+    color:var(--ink-soft);border-radius:6px;text-decoration:none;cursor:pointer}
+  .file .acts a:hover{color:var(--teal);background:var(--glacier)}
+  .file .acts button:hover{color:var(--red);background:#FAE6E4}
+  .drop{border:1.5px dashed var(--line);border-radius:9px;padding:9px 12px;font-size:12.5px;
+    color:var(--ink-soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;
+    transition:border-color .15s,background .15s}
+  .drop:hover,.drop.over{border-color:var(--teal);background:#F3FAFB;color:var(--teal)}
+  .drop.busy{opacity:.6;pointer-events:none}
+  .drop input{display:none}
+  .drop .prog{flex-basis:100%;height:4px;border-radius:99px;background:var(--frost);overflow:hidden}
+  .drop .prog i{display:block;height:100%;background:var(--teal);width:0;transition:width .2s}
   .form input:focus,.form textarea:focus{outline:2px solid var(--teal);outline-offset:-1px}
 
   .foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
@@ -199,6 +247,14 @@
       <button id="importJson" type="button">นำเข้าข้อมูล</button>
       <input type="file" id="fileIn" accept=".json" hidden>
     </div>
+    <div class="toolbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="q" placeholder="ค้นหาชื่อโครงการ ผู้รับผิดชอบ หรือรายละเอียด…" autocomplete="off">
+        <button class="clear" type="button" id="qClear" aria-label="ล้างคำค้น" hidden>×</button>
+      </label>
+      <span class="hint" id="qCount" style="margin:0"></span>
+    </div>
   </header>
 
   <main id="list"></main>
@@ -259,6 +315,7 @@ const SEED = [
 const LKEY = "polarbear:protrack:v3";
 let data = [];
 let ui = {};
+let query = "";
 let net = { mode:"local", rev:0, savedBy:null, savedAt:null, dirty:false, timer:null };
 
 /* ================= ชั้นเก็บข้อมูล ================= */
@@ -285,6 +342,52 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
 const uid = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const clone = o => JSON.parse(JSON.stringify(o));
+const unesc = s => String(s).replace(/&(amp|lt|gt|quot|#39);/g, m => ({"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'"}[m]));
+
+/* ---------- ข้อความมีลิงก์ ----------
+   รองรับ  [ข้อความ](https://...)  และ URL เปล่า ๆ ที่พิมพ์ลงไปตรง ๆ
+   ข้อมูลเก่าที่เคยเก็บแบบ escape แล้ว หรือมี <a> ฝังอยู่ ยังแสดงได้เหมือนเดิม */
+const URL_RE = /((?:https?:\/\/|www\.)[^\s<>"'()]+[^\s<>"'().,;:!?])/g;
+function shortUrl(u){
+  let d = u.replace(/^https?:\/\//,"").replace(/^www\./,"");
+  return d.length > 46 ? d.slice(0,44) + "…" : d;
+}
+function linkTag(href, label){
+  const h = /^www\./.test(href) ? "https://" + href : href;
+  return `<a class="lnk" href="${esc(h)}" target="_blank" rel="noopener" title="${esc(h)}">${esc(label)}</a>`;
+}
+function rich(s, q){
+  s = String(s || "");
+  if(/<a\s/i.test(s)) return hl(s, q);                /* ข้อมูลเก่าที่เป็น HTML อยู่แล้ว */
+  const plain = unesc(s);
+  let out = "", i = 0;
+  const md = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)/g;
+  let m;
+  const text = t => t.split(URL_RE).map((part,k) => k % 2 ? linkTag(part, shortUrl(part)) : esc(part)).join("");
+  while((m = md.exec(plain))){
+    out += text(plain.slice(i, m.index)) + linkTag(m[2], m[1]);
+    i = m.index + m[0].length;
+  }
+  return hl(out + text(plain.slice(i)), q);
+}
+/* ไฮไลต์คำค้นในส่วนที่เป็นข้อความ (ไม่แตะ tag) */
+function hl(html, q){
+  if(!q) return html;
+  const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")", "gi");
+  return html.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part : part.replace(re,"<mark>$1</mark>")).join("");
+}
+/* ตัดเป็นข้อความล้วนไว้ค้นหา */
+const plainOf = s => unesc(String(s||"").replace(/<[^>]+>/g,"")).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1");
+
+/* ---------- เอกสารแนบ ---------- */
+const MAX_FILE = 25 * 1024 * 1024;
+function fmtSize(b){
+  if(b < 1024) return b + " B";
+  if(b < 1024*1024) return (b/1024).toFixed(0) + " KB";
+  return (b/1024/1024).toFixed(1) + " MB";
+}
+function fileExt(name){ const m = /\.([A-Za-z0-9]{1,5})$/.exec(name||""); return m ? m[1] : "file"; }
+const fileUrl = (f, dl) => "/api/files?key=" + encodeURIComponent(f.key) + (dl ? "&dl=1" : "");
 
 function stageOf(p){
   if(p>=100) return ["เสร็จสิ้น","done"];
@@ -349,10 +452,21 @@ function icsAll(){
 }
 
 /* ================= render ================= */
+function matches(t, q){
+  if(!q) return true;
+  const hay = [t.title, ...t.owners.map(o => o.n + " " + o.r), ...t.notes.map(n => plainOf(n[0])),
+               ...t.log.map(g => g.text), ...(t.files||[]).map(f => f.name)].join("\n").toLowerCase();
+  return hay.includes(q);
+}
 function render(){
   const list = document.getElementById("list");
   list.innerHTML = "";
+  const q = query.trim().toLowerCase();
+  let shown = 0;
   data.forEach((t,i) => {
+    if(!matches(t, q)) return;
+    shown++;
+    if(!Array.isArray(t.files)) t.files = [];
     const [sLabel,sCls] = stageOf(t.pct);
     const [dLabel,dCls] = dueTag(t);
     const el = document.createElement("article");
@@ -360,7 +474,7 @@ function render(){
     el.innerHTML = `
       <div class="task__head">
         <span class="no">${String(i+1).padStart(2,"0")}</span>
-        <h2 contenteditable="true" spellcheck="false">${esc(t.title)}</h2>
+        <h2 contenteditable="true" spellcheck="false">${hl(esc(t.title), q)}</h2>
         <button class="mini danger" data-act="del">ลบ</button>
       </div>
       <div class="body">
@@ -376,21 +490,23 @@ function render(){
           <button data-act="cancel">ยกเลิก</button>
         </div>` : ""}
         <ul class="notes">
-          ${t.notes.map((n,j) => `<li class="${n[1] ? "flag" : ""}"><span>${n[0]}</span><button data-act="rmNote" data-j="${j}" aria-label="ลบรายการนี้">×</button></li>`).join("")}
+          ${t.notes.map((n,j) => `<li class="${n[1] ? "flag" : ""}"><span>${rich(n[0], q)}</span><button data-act="rmNote" data-j="${j}" aria-label="ลบรายการนี้">×</button></li>`).join("")}
           <li class="add"><button class="mini" data-act="addNote">+ เพิ่มรายละเอียด</button></li>
         </ul>
         ${ui.note === t.id ? `
         <div class="form">
-          <input type="text" data-f="nText" placeholder="รายละเอียดงาน เช่น ประสานงานกับ...">
+          <input type="text" data-f="nText" placeholder="รายละเอียดงาน เช่น ลิสต์ของที่ต้องซื้อ">
+          <input type="url" data-f="nUrl" placeholder="ลิงก์ (ถ้ามี) เช่น https://docs.google.com/…">
           <button class="solid" data-act="saveNote">เพิ่ม</button>
           <button data-act="cancel">ยกเลิก</button>
+          <p class="tip">ใส่ลิงก์ในช่องขวา ข้อความจะกลายเป็นลิงก์กดได้ · หรือพิมพ์ URL ในข้อความตรง ๆ ก็ได้</p>
         </div>` : ""}
         <div class="log">
           ${t.log.length ? t.log.map((g,j) => `
             <div class="log-item">
               <div class="log-date">${esc(g.date)}${g.by ? " · " + esc(g.by) : ""}
                 <button class="mini danger" data-act="rmLog" data-j="${j}">ลบ</button></div>
-              <div class="log-text">${esc(g.text)}</div>
+              <div class="log-text">${rich(g.text, q)}</div>
             </div>`).join("") : `<div class="log-empty">ยังไม่มีบันทึกความก้าวหน้า</div>`}
           <button class="mini" data-act="addLog">+ เขียนสถานะติดตาม</button>
         </div>
@@ -401,6 +517,25 @@ function render(){
           <button class="solid" data-act="saveLog">บันทึก</button>
           <button data-act="cancel">ยกเลิก</button>
         </div>` : ""}
+        <div class="files">
+          <div class="files-head">เอกสารแนบ${t.files.length ? ` <span>· ${t.files.length}</span>` : ""}</div>
+          ${t.files.map(f => `
+            <div class="file">
+              <span class="ico">${esc(fileExt(f.name).slice(0,4))}</span>
+              <span class="fname"><a href="${fileUrl(f)}" target="_blank" rel="noopener" title="${esc(f.name)}">${hl(esc(f.name), q)}</a>
+                <span class="fmeta">${fmtSize(f.size||0)}${f.at ? " · " + new Date(f.at).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}) : ""}${f.by ? " · " + esc(f.by) : ""}</span></span>
+              <span class="acts">
+                <a href="${fileUrl(f, true)}" download title="ดาวน์โหลด">⤓</a>
+                <button type="button" data-act="rmFile" data-key="${esc(f.key)}" title="ลบไฟล์">ลบ</button>
+              </span>
+            </div>`).join("")}
+          ${net.mode === "api" ? `
+          <label class="drop">
+            <input type="file" data-f="upload" multiple>
+            <span>＋ อัปโหลดเอกสาร</span><span style="opacity:.7">ลากไฟล์มาวางที่นี่ หรือกดเลือกไฟล์ · ไม่เกิน 25 MB</span>
+            <span class="prog" hidden><i></i></span>
+          </label>` : `<div class="drop" style="cursor:default;opacity:.6">อัปโหลดเอกสารได้เมื่อใช้งานผ่านเซิร์ฟเวอร์</div>`}
+        </div>
         <div class="foot">
           <span class="due">
             <span class="tag">Deadline</span>
@@ -428,10 +563,15 @@ function render(){
       if(act === "rmLog"){ t.log.splice(+b.dataset.j,1); commit(); }
       if(act === "rmNote"){ t.notes.splice(+b.dataset.j,1); commit(); }
       if(act === "saveNote"){
-        const tx = el.querySelector('[data-f=nText]').value.trim(); if(!tx) return;
-        t.notes.push([esc(tx), 1]);
+        let tx = el.querySelector('[data-f=nText]').value.trim();
+        let url = el.querySelector('[data-f=nUrl]').value.trim();
+        if(!tx && !url) return;
+        if(url && !/^(https?:\/\/|www\.)/i.test(url)) url = "https://" + url;
+        if(url) tx = tx ? `[${tx}](${url})` : url;
+        t.notes.push([tx, 1]);
         ui = {}; commit();
       }
+      if(act === "rmFile"){ removeFile(t, b.dataset.key); }
       if(act === "del"){ if(confirm("ลบงาน “"+t.title+"” ?")){ data.splice(i,1); commit(); } }
       if(act === "saveOwner"){
         const n = el.querySelector('[data-f=oName]').value.trim(); if(!n) return;
@@ -453,6 +593,16 @@ function render(){
     });
     el.querySelector('[data-f=due]').addEventListener("change", e => { t.deadline = e.target.value; commit(); });
 
+    const up = el.querySelector('[data-f=upload]');
+    if(up){
+      const drop = up.closest(".drop");
+      up.addEventListener("change", e => { uploadFiles(t, e.target.files, drop); e.target.value = ""; });
+      drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+      drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+      drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over");
+        if(e.dataTransfer.files.length) uploadFiles(t, e.dataTransfer.files, drop); });
+    }
+
     const num = el.querySelector('[data-f=num]'), rng = el.querySelector('[data-f=rng]');
     const set = v => {
       t.pct = Math.max(0, Math.min(100, Math.round((+v||0)/5)*5));
@@ -468,7 +618,63 @@ function render(){
 
     list.appendChild(el);
   });
+  if(q && !shown) list.innerHTML = `<div class="noresult">ไม่พบโครงการที่ตรงกับ “${esc(query.trim())}”</div>`;
+  document.getElementById("qCount").textContent = q ? `พบ ${shown} จาก ${data.length} โครงการ` : "";
+  document.getElementById("qClear").hidden = !query;
   paintCore();
+}
+
+/* ================= อัปโหลด / ลบเอกสาร ================= */
+function applyPatch(t, res){
+  if(res && typeof res.rev === "number"){
+    net.rev = res.rev; net.savedBy = res.savedBy; net.savedAt = res.savedAt;
+    if(Array.isArray(res.files)) t.files = res.files;
+  }
+}
+async function uploadFiles(t, fileList, drop){
+  const files = Array.from(fileList || []);
+  if(!files.length) return;
+  const big = files.find(f => f.size > MAX_FILE);
+  if(big){ alert("ไฟล์ “" + big.name + "” ใหญ่เกิน 25 MB"); return; }
+  /* บันทึกที่ค้างอยู่ก่อน ไม่ให้ rev ชนกับที่เซิร์ฟเวอร์จะแก้ */
+  if(net.dirty){ clearTimeout(net.timer); await flush(); if(net.dirty) return; }
+  const prog = drop.querySelector(".prog"), bar = prog.querySelector("i");
+  drop.classList.add("busy"); prog.hidden = false;
+  let k = 0;
+  for(const f of files){
+    status("กำลังอัปโหลด " + f.name + "…");
+    try{
+      const res = await new Promise((resolve, reject) => {
+        const fd = new FormData(); fd.append("task", t.id); fd.append("file", f);
+        const x = new XMLHttpRequest();
+        x.open("POST", "/api/files");
+        x.upload.onprogress = e => { if(e.lengthComputable) bar.style.width = ((k + e.loaded/e.total)/files.length*100) + "%"; };
+        x.onload = () => { let j = {}; try{ j = JSON.parse(x.responseText); }catch(e){}
+          x.status >= 200 && x.status < 300 ? resolve(j) : reject(new Error(j.error || ("HTTP " + x.status))); };
+        x.onerror = () => reject(new Error("เชื่อมต่อไม่ได้"));
+        x.send(fd);
+      });
+      applyPatch(t, res);
+    }catch(e){ alert("อัปโหลด “" + f.name + "” ไม่สำเร็จ: " + e.message); }
+    k++;
+  }
+  render();
+  status("อัปโหลดแล้ว " + new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}));
+}
+async function removeFile(t, key){
+  const f = (t.files||[]).find(x => x.key === key);
+  if(!confirm("ลบไฟล์ “" + (f ? f.name : key) + "” ?")) return;
+  if(net.dirty){ clearTimeout(net.timer); await flush(); if(net.dirty) return; }
+  status("กำลังลบไฟล์…");
+  try{
+    const r = await api("/api/files?key=" + encodeURIComponent(key), { method:"DELETE" });
+    const j = await r.json().catch(()=>({}));
+    if(r.status === 401){ showGate(); return; }
+    if(!r.ok) throw new Error(j.error || r.status);
+    applyPatch(t, j);
+    if(!Array.isArray(j.files)) t.files = t.files.filter(x => x.key !== key);
+    render(); status("ลบไฟล์แล้ว");
+  }catch(e){ alert("ลบไฟล์ไม่สำเร็จ: " + e.message); status("ลบไฟล์ไม่สำเร็จ"); }
 }
 function focusLast(f){
   const els = document.querySelectorAll('[data-f='+f+']');
@@ -541,7 +747,7 @@ async function pull(force){
     }
   }catch(e){ /* เงียบไว้ เดี๋ยวรอบหน้าลองใหม่ */ }
 }
-const normalize = arr => arr.map(t => Object.assign({owners:[],notes:[],log:[],deadline:"",pct:0}, t));
+const normalize = arr => arr.map(t => Object.assign({owners:[],notes:[],log:[],files:[],deadline:"",pct:0}, t));
 
 /* ================= login ================= */
 function showGate(){
@@ -576,8 +782,17 @@ document.getElementById("logout").addEventListener("click", async () => {
 });
 
 /* ================= toolbar ================= */
+const qIn = document.getElementById("q");
+qIn.addEventListener("input", () => { query = qIn.value; render(); });
+document.getElementById("qClear").addEventListener("click", () => { query = ""; qIn.value = ""; render(); qIn.focus(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable){
+    e.preventDefault(); qIn.focus(); }
+  if(e.key === "Escape" && document.activeElement === qIn && query){ query = ""; qIn.value = ""; render(); }
+});
 document.getElementById("addTask").addEventListener("click", () => {
-  data.push({id:uid(), title:"งานใหม่ — แตะเพื่อแก้ชื่อ", pct:0, deadline:"", owners:[], notes:[], log:[]});
+  if(query){ query = ""; qIn.value = ""; }
+  data.push({id:uid(), title:"งานใหม่ — แตะเพื่อแก้ชื่อ", pct:0, deadline:"", owners:[], notes:[], log:[], files:[]});
   commit(); window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
 });
 document.getElementById("icsAll").addEventListener("click", icsAll);
@@ -633,7 +848,7 @@ document.getElementById("reload").addEventListener("click", () => pull(true));
   if(!Array.isArray(data) || !data.length) data = clone(SEED);
   document.getElementById("app").hidden = false;
   document.getElementById("modeHint").textContent =
-    "โหมดทดลอง — ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ทีมยังไม่เห็นร่วมกัน (จะใช้ร่วมกันได้เมื่อ deploy ขึ้น Vercel พร้อม Upstash Redis)";
+    "โหมดทดลอง — ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ทีมยังไม่เห็นร่วมกัน (จะใช้ร่วมกันได้เมื่อ deploy ขึ้น Cloudflare Pages พร้อม Upstash Redis)";
   render();
 })();
 </script>

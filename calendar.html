@@ -274,7 +274,7 @@ function openDay(key){
     const body = it.kind === "log"
       ? `<p class="note">${esc(it.log.text)}${it.log.by ? "\n— " + esc(it.log.by) : ""}</p>`
       : ((t.notes || []).length
-          ? `<p class="note">${t.notes.map(n => "• " + stripTags(n[0])).join("\n")}</p>` : "");
+          ? `<p class="note">${t.notes.map(n => "• " + stripTags(n[0]).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")).join("\n")}</p>` : "");
     return `<div class="item">
       <h4>${esc(t.title)} ${kind}</h4>
       ${owners ? `<div class="owners">${owners}</div>` : ""}
