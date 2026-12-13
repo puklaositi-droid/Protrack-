@@ -1,6 +1,7 @@
 /* GET /api/data — อ่านบอร์ด
    PUT /api/data — บันทึกบอร์ด (ตรวจ rev กันเขียนทับ) */
 import { currentUser, hasRedis, getBoard, putBoard, json } from "./_lib.js";
+import { syncToNotion } from "./_notion.js";
 
 async function guard(request, env){
   if(!env.SESSION_SECRET) return json({ error: "ยังไม่ได้ตั้งค่า SESSION_SECRET" }, 500);
@@ -19,7 +20,7 @@ export async function onRequestGet({ request, env }){
   }catch(e){ return json({ error: e.message }, 500); }
 }
 
-export async function onRequestPut({ request, env }){
+export async function onRequestPut({ request, env, waitUntil }){
   const user = await guard(request, env);
   if(user instanceof Response) return user;
 
@@ -43,6 +44,10 @@ export async function onRequestPut({ request, env }){
       savedAt: new Date().toISOString()
     };
     await putBoard(env, doc);
+
+    /* ส่งงานที่เปลี่ยนไป Notion เบื้องหลัง ไม่ให้หน้าเว็บต้องรอ */
+    waitUntil(syncToNotion(env, cur.data, doc.data).catch(e => console.error("Notion sync", e)));
+
     return json({ rev: doc.rev, savedBy: doc.savedBy, savedAt: doc.savedAt });
   }catch(e){ return json({ error: e.message }, 500); }
 }
