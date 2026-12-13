@@ -169,3 +169,23 @@ HTTPS ออกให้อัตโนมัติ รอ 5–15 นาที
 - ปุ่มในแต่ละงาน — เปิดหน้าสร้าง event ที่กรอกชื่องาน วันครบกำหนด ผู้รับผิดชอบ % ไว้ให้แล้ว
 - ปุ่ม **ดาวน์โหลดปฏิทิน (.ics)** — รวมทุกงานที่มี deadline เตือนล่วงหน้า 3 วัน
   นำเข้าที่ Google Calendar → Settings → Import & export → Import
+
+## Sync ไป Notion
+
+ProTrack เป็นข้อมูลหลัก ทุกครั้งที่บันทึกบอร์ด งานที่เปลี่ยนจะถูกส่งไปฐานข้อมูล **Tasks** ใน Notion (Project Master Plan) เบื้องหลังเองทันที ทางเดียว ProTrack → Notion
+
+1. https://www.notion.so/profile/integrations → **New integration** (Internal) → คัดลอก *Internal Integration Secret*
+2. เปิดหน้า **Project Master Plan** ใน Notion → `•••` → **Connections** → เพิ่ม integration ที่สร้าง
+3. Cloudflare Pages → Settings → Environment variables → Production เพิ่ม
+   | ชื่อ | ค่า | ประเภท |
+   |---|---|---|
+   | `NOTION_TOKEN` | secret จากข้อ 1 | **Secret** |
+   | `NOTION_DATA_SOURCE_ID` | `6d2b9477-1743-4903-82a0-c1cacca952eb` | Text |
+4. **Retry deployment** แล้วสั่ง sync ครั้งแรกทั้งบอร์ด: เปิด DevTools Console บนหน้า ProTrack (ล็อกอินแล้ว) พิมพ์
+   `fetch("/api/notion-sync",{method:"POST"}).then(r=>r.json()).then(console.log)`
+
+ฟิลด์ที่ sync: Task Name, Progress %, Status (0% = To Do, 1–99% = In Progress, 100% = Done), Due Date, Owners, Notes (รายละเอียด + log 3 รายการล่าสุด), URL, ProTrack ID
+- Phase / Priority / Assignee กรอกใน Notion ได้ sync ไม่เขียนทับ
+- ตั้ง Status เป็น **Blocked** หรือ **Backlog** ใน Notion จะคงไว้ จนงานถึง 100%
+- แก้ชื่อ/% /วันที่ใน Notion จะถูกเขียนทับในการบันทึกครั้งถัดไปของงานนั้น ให้แก้ที่ ProTrack
+- ลบงานใน ProTrack → แถวใน Notion ย้ายไปถังขยะ (กู้คืนได้)
